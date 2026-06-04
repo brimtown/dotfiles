@@ -35,9 +35,9 @@
       "Bash(tree:*)",
       "Bash(wc:*)",
       "Bash(which:*)"
-    ]
+    ],
+    "defaultMode": "auto"
   },
-  "model": "opus",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -108,5 +108,9 @@
     "typescript-lsp@claude-plugins-official": true,
     "claude-fortress@claude-fortress": true
   },
-  "alwaysThinkingEnabled": true
+  "alwaysThinkingEnabled": true,
+  "effortLevel": "high",
+  "skipAutoPermissionPrompt": true,
+  "autoMemoryEnabled": false,
+  "model": "opus"
 }

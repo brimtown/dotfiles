@@ -4,7 +4,7 @@ JQ=$(command -v jq)
 
 # Parse fields
 cwd=$(echo "$input" | $JQ -r '.workspace.project_dir')
-project_path=$(echo "$cwd" | sed "s|^$HOME|~|")
+project_path=$(echo "$cwd" | sed "s|^$HOME|~|" | awk -F'/' '{if(NF>2) print $(NF-1)"/"$NF; else print $0}')
 model=$(echo "$input" | $JQ -r '.model.id' | sed 's/claude-//;s/-[0-9]*$//')
 ctx_pct=$(echo "$input" | $JQ -r '.context_window.used_percentage')
 ctx_size=$(echo "$input" | $JQ -r '.context_window.context_window_size')
