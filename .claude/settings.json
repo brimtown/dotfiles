@@ -112,5 +112,5 @@
   "effortLevel": "high",
   "skipAutoPermissionPrompt": true,
   "autoMemoryEnabled": false,
-  "model": "opus"
+  "model": "opus[1m]"
 }
