@@ -62,6 +62,7 @@ else
   bad "tmux session exits right away (check default-command / default-shell in .tmux.conf)"
 fi
 tmux -L "$sock" kill-server 2>/dev/null
+rm -f "${TMUX_TMPDIR:-/tmp}/tmux-$(id -u)/$sock"  # kill-server leaves the socket file
 
 section "iTerm2"
 folder="$(defaults read com.googlecode.iterm2 PrefsCustomFolder 2>/dev/null || true)"
