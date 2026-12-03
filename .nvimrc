@@ -272,6 +272,11 @@ let g:lightline = {
 \ },
 \ }
 
+" Keep fzf in an nvim floating window. Newer fzf defaults to a tmux popup when
+" tmux has floating panes (3.8+), where vim-tmux-navigator's C-j/C-k bindings
+" swallow the keys before fzf sees them.
+let g:fzf_layout = { 'window': { 'width': 0.9, 'height': 0.6 } }
+
 let g:fzf_colors =
 \ { 'fg':      ['fg', 'Normal'       ],
   \ 'bg':      ['bg', 'Normal'       ],
