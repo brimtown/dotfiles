@@ -125,6 +125,23 @@ fi
 GIT_CONFIG_GLOBAL=/dev/null nvim --headless +PlugInstall +qall >/dev/null 2>&1 \
   && note "ok" || todo "nvim +PlugInstall failed; open nvim and run :PlugInstall to see why"
 
+# --- Notes wiki (private repo) -------------------------------------------------
+step "Notes wiki (brimtown/timwiki, private)"
+# vimwiki reads ~/vimwiki (see .nvimrc), which links to the timwiki clone. The repo
+# is private, so this clones over SSH and needs GitHub SSH auth as brimtown. If that
+# isn't set up yet, it's left as a TODO instead of failing the run.
+if [[ -d "$HOME/timwiki/.git" ]]; then
+  note "ok: ~/timwiki"
+elif GIT_SSH_COMMAND="ssh -o BatchMode=yes" git clone -q git@github.com:brimtown/timwiki.git "$HOME/timwiki" 2>/dev/null; then
+  note "cloned: ~/timwiki"
+else
+  todo "clone the private notes repo once SSH to GitHub works as brimtown (check: ssh -T git@github.com):  git clone git@github.com:brimtown/timwiki.git ~/timwiki   then re-run"
+fi
+if [[ -d "$HOME/timwiki" && ! -e "$HOME/vimwiki" ]]; then
+  ln -s "$HOME/timwiki" "$HOME/vimwiki"
+  note "linked: ~/vimwiki -> ~/timwiki"
+fi
+
 # --- Fonts -------------------------------------------------------------------
 step "Fonts"
 if swift "$DOTFILES/scripts/fonts.swift" check "${REQUIRED_FONTS[@]}" >/dev/null 2>&1; then

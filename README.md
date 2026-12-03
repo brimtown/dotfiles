@@ -23,7 +23,9 @@ cd ~/dotfiles && ./install.sh
 `install.sh` can be re-run safely. It installs the `Brewfile`, symlinks configs
 (backing up anything it replaces to `~/.dotfiles-backup/`), installs oh-my-zsh +
 plugins, tmux-resurrect, vim-plug + plugins, node via Volta, registers fonts, and
-points iTerm at `iterm/` for its prefs. Anything that needs you is listed at the end.
+points iTerm at `iterm/` for its prefs. It also clones my private notes repo
+(`brimtown/timwiki`) to `~/timwiki` and links `~/vimwiki` to it, once SSH to GitHub
+works. Anything that needs you is listed at the end.
 
 `./doctor.sh` is a read-only health check of all of the above.
 

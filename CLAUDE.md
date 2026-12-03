@@ -10,6 +10,12 @@ Personal macOS dotfiles. Configs live here and are symlinked into place.
 3. Run `./doctor.sh` (read-only; exit code = number of problems) and fix what fails.
 4. Tell the user what's left: usually restart iTerm, `gh auth login`, an SSH key
    for GitHub, and creating `~/.credentials` / `~/.zshrc.local` contents.
+5. Notes wiki: `brimtown/timwiki` is a **private** repo holding the user's vimwiki
+   notes. install.sh clones it to `~/timwiki` over SSH and links `~/vimwiki` to it.
+   That only works once `ssh -T git@github.com` greets `brimtown` (on a work laptop,
+   the company git setup tool configures this). If it's listed as a TODO, re-run
+   install.sh after SSH works. Never use anon/https clones for it, and never copy its
+   contents into this public repo.
 
 The repo has no per-machine modes. Anything machine-specific goes in the untracked
 local files listed in README.md, never in tracked files.

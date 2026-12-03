@@ -46,6 +46,15 @@ for d in "$HOME/.oh-my-zsh" \
   [[ -e "$d" ]] && ok "$d" || bad "$d missing"
 done
 
+section "Notes wiki"
+if [[ -d "$HOME/timwiki/.git" && -L "$HOME/vimwiki" && "$(readlink "$HOME/vimwiki")" == "$HOME/timwiki" ]]; then
+  ok "~/vimwiki -> ~/timwiki"
+elif [[ -d "$HOME/timwiki/.git" ]]; then
+  bad "~/timwiki is cloned but ~/vimwiki doesn't link to it"
+else
+  bad "~/timwiki missing (private repo brimtown/timwiki; install.sh clones it once GitHub SSH works)"
+fi
+
 section "Fonts"
 for f in "${REQUIRED_FONTS[@]}"; do
   swift "$DOTFILES/scripts/fonts.swift" check "$f" >/dev/null 2>&1 \
