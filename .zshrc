@@ -1,10 +1,12 @@
 # Uncomment below and run `zprof` to profile
 # zmodload zsh/zprof
 
-# If you come from bash you might have to change your $PATH.
-export PATH=$PATH:/usr/local/git/bin:/usr/local/bin
+# Homebrew (usually already done by ~/.zprofile; this covers machines where it isn't)
+if [[ -z "$HOMEBREW_PREFIX" && -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv zsh)"
+fi
+
 export PATH=$HOME/bin:/usr/local/bin:$PATH
-export PATH=$PATH:/usr/local/go/bin
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.bun/bin:$PATH"
 export HOMEBREW_NO_AUTO_UPDATE=1
@@ -54,7 +56,7 @@ bindkey '^r' history-incremental-search-backward
 bindkey '^[[1;2A' history-substring-search-up
 
 # Shift + Down
-bindkey '^[[1:2B' history-substring-search-down
+bindkey '^[[1;2B' history-substring-search-down
 
 precmd() { RPROMPT="" }
 function zle-line-init zle-keymap-select {
@@ -80,64 +82,28 @@ bindkey '^[[Z' autosuggest-execute
 #
 source ~/.alias
 source ~/.functions
-# Untracked, machine-local files (secrets, work-specific config)
+# Untracked, machine-local files (secrets, machine-specific config)
 [ -f ~/.credentials ] && source ~/.credentials
-[ -f ~/.dd-zshrc ] && source ~/.dd-zshrc
+[ -f ~/.zshrc.local ] && source ~/.zshrc.local
 
-export PATH=$PATH:/usr/local/opt/postgresql-9.5/bin
 export EDITOR=nvim
 export GIT_EDITOR=$EDITOR
 export VISUAL=nvim
 
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
 
-# Legacy yarn path - now using Yarn Switch
-# export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
-
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 # Clear iTerm window title
 echo "\033]; \007"
 
-# Use nvm
-# export NVM_DIR="$HOME/.nvm"
-# [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" # This loads nvm
-
-# [ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
-# Automatically load NVM based on .nvmrc
-# autoload -U add-zsh-hook
-load-nvmrc() {
-  local node_version="$(nvm version)"
-  local nvmrc_path="$(nvm_find_nvmrc)"
-
-  if [ -n "$nvmrc_path" ]; then
-    local nvmrc_node_version=$(nvm version "$(cat "${nvmrc_path}")")
-
-    if [ "$nvmrc_node_version" = "N/A" ]; then
-      nvm install
-    elif [ "$nvmrc_node_version" != "$node_version" ]; then
-      nvm use
-    fi
-  elif [ "$node_version" != "$(nvm version default)" ]; then
-    echo "Reverting to nvm default version"
-    nvm use default
-  fi
-}
-# add-zsh-hook chpwd load-nvmrc
-# load-nvmrc
-
-# Disabled nodenv - using Volta for Node.js management
-# eval "$(nodenv init -)"
-
 # Volta Setup (Node.js version manager)
 export VOLTA_HOME="$HOME/.volta"
 export PATH="$VOLTA_HOME/bin:$PATH"
 
-export NODE_OPTIONS="--max-old-space-size=24576"
 if command -v pyenv 1>/dev/null 2>&1; then
   eval "$(pyenv init -)"
 fi
 
 # bun completions
-[ -s "/Users/tim.brown/.bun/_bun" ] && source "/Users/tim.brown/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
