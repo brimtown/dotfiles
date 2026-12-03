@@ -26,11 +26,22 @@
   cmd = nvim -d $LOCAL $REMOTE $BASE $MERGED -c '$wincmd w' -c 'wincmd J'
 [core]
 	hooksPath = /usr/local/dd/global_hooks
+	fsmonitor = true
+	untrackedCache = true
+	commitGraph = true
 
 [remote "origin"]
   tagOpt = --no-tags
 	prune = true
-
-[branch "preprod"]
-	remote = origin
-	merge = refs/heads/preprod
+[include]
+	path = /Users/tim.brown/.config/datadog/git/config
+[alias]
+	review = "!f() { if [ $# -eq 0 ]; then echo \"git review expects one argument (a branch name)\"; exit 1; else if git show-ref --verify --quiet \"refs/heads/$1\"; then git fetch origin \"$1\" && git checkout \"$1\" && git merge --ff-only \"origin/$1\"; else git fetch origin \"$1:$1\" && git checkout \"$1\"; fi; fi; }; f"
+[gc]
+	reflogExpire = 30.days
+	reflogExpireUnreachable = 14.days
+[fetch]
+	prune = true
+	writeCommitGraph = true
+[branch]
+	sort = -committerdate

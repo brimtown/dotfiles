@@ -310,3 +310,30 @@ augroup VimwikiKeyMap
     autocmd FileType vimwiki inoremap <silent><buffer> <CR>
                 \ <C-]><Esc>:VimwikiReturn 1 5<CR>
 augroup END
+
+" Rex: vim-tmux-navigator only knows tmux. Inside Rex (and not tmux), make its
+" commands move between nvim windows and, at the edge, hand focus to Rex.
+if !empty($REX_BLOCK) && empty($TMUX)
+  function! RexNavigate(dir) abort
+    let l:before = winnr()
+    execute 'wincmd ' . a:dir
+    if winnr() == l:before
+      let l:rexdir = {'h': 'left', 'j': 'down', 'k': 'up', 'l': 'right'}[a:dir]
+      call jobstart(['rex', 'focus', l:rexdir])
+    endif
+  endfunction
+  function! s:RexNavigatorCommands() abort
+    command! TmuxNavigateLeft  call RexNavigate('h')
+    command! TmuxNavigateDown  call RexNavigate('j')
+    command! TmuxNavigateUp    call RexNavigate('k')
+    command! TmuxNavigateRight call RexNavigate('l')
+  endfunction
+  if v:vim_did_enter
+    call s:RexNavigatorCommands()
+  else
+    augroup RexNavigator
+      autocmd!
+      autocmd VimEnter * call s:RexNavigatorCommands()
+    augroup END
+  endif
+endif

@@ -7,7 +7,7 @@ export PATH=$HOME/bin:/usr/local/bin:$PATH
 export PATH=$PATH:/usr/local/go/bin
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.bun/bin:$PATH"
-export APPLE_SSH_ADD_BEHAVIOR=macos
+export HOMEBREW_NO_AUTO_UPDATE=1
 
 # Path to your oh-my-zsh installation.
 export ZSH=$HOME/.oh-my-zsh
@@ -34,6 +34,13 @@ DISABLE_UNTRACKED_FILES_DIRTY="true"
 plugins=(git gitfast zsh-autosuggestions history-substring-search zsh-syntax-highlighting wd)
 
 source $ZSH/oh-my-zsh.sh
+
+# The gitfast plugin overrides git_prompt_info with __git_ps1, which reads
+# .git/HEAD directly (git-prompt.sh). Repos on git's reftable ref backend keep
+# only a compatibility stub there reading "ref: refs/heads/.invalid", so the
+# prompt shows ".invalid" instead of the branch. Re-source oh-my-zsh's git lib to reclaim its implementation,
+# which asks git to resolve HEAD. Keeps gitfast's completions and async prompt.
+source $ZSH/lib/git.zsh
 
 # Keybindings
 bindkey '^P' up-history
@@ -73,8 +80,9 @@ bindkey '^[[Z' autosuggest-execute
 #
 source ~/.alias
 source ~/.functions
-source ~/.credentials
-source ~/.dd-zshrc
+# Untracked, machine-local files (secrets, work-specific config)
+[ -f ~/.credentials ] && source ~/.credentials
+[ -f ~/.dd-zshrc ] && source ~/.dd-zshrc
 
 export PATH=$PATH:/usr/local/opt/postgresql-9.5/bin
 export EDITOR=nvim
@@ -83,7 +91,8 @@ export VISUAL=nvim
 
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
 
-export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
+# Legacy yarn path - now using Yarn Switch
+# export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
@@ -118,11 +127,17 @@ load-nvmrc() {
 # add-zsh-hook chpwd load-nvmrc
 # load-nvmrc
 
-eval "$(nodenv init -)"
+# Disabled nodenv - using Volta for Node.js management
+# eval "$(nodenv init -)"
 
-ssh-add -K &> /dev/null
+# Volta Setup (Node.js version manager)
+export VOLTA_HOME="$HOME/.volta"
+export PATH="$VOLTA_HOME/bin:$PATH"
 
 export NODE_OPTIONS="--max-old-space-size=24576"
 if command -v pyenv 1>/dev/null 2>&1; then
   eval "$(pyenv init -)"
 fi
+
+# bun completions
+[ -s "/Users/tim.brown/.bun/_bun" ] && source "/Users/tim.brown/.bun/_bun"

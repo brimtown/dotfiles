@@ -44,6 +44,10 @@
 * `ln -s ~/dotfiles/vscode/settings.json ~/Library/Application\ Support/Code/User/settings.json`
 * `ln -s ~/dotfiles/vscode/keybindings.json ~/Library/Application\ Support/Code/User/keybindings.json`
 
+* `mkdir -p ~/.config/rex`
+* `ln -s ~/dotfiles/rex/init.lua ~/.config/rex/init.lua`
+  * Machine-specific Rex config goes in `~/.config/rex/local.lua` (not tracked), which can return `{ session_homes = { Label = "~/dir" } }`
+
 * `mkdir -p ~/.claude`
 * `ln -s ~/dotfiles/.claude/settings.json ~/.claude/settings.json`
 * `ln -s ~/dotfiles/.claude/hooks ~/.claude/hooks`
