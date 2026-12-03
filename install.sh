@@ -1,0 +1,175 @@
+#!/bin/bash
+# Set up this Mac from the dotfiles repo. Safe to re-run: every step skips
+# work that's already done. Run ./doctor.sh afterwards (this script does too).
+#
+# Steps that need a human (sudo / GUI) are reported and skipped, never forced:
+#   - Xcode Command Line Tools, Homebrew itself
+#   - iTerm prefs folder, if iTerm is running (iTerm overwrites prefs on quit)
+set -euo pipefail
+
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export DOTFILES
+# shellcheck source=scripts/links.sh
+source "$DOTFILES/scripts/links.sh"
+
+BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+TODO=()
+
+step() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
+note() { printf '    %s\n' "$*"; }
+todo() { TODO+=("$*"); printf '    \033[1;33mTODO:\033[0m %s\n' "$*"; }
+
+# .gitconfig rewrites https://github.com/ to SSH. On a new machine without an
+# SSH key that breaks every public clone, so clone with no global git config.
+anon_git() { GIT_CONFIG_GLOBAL=/dev/null git "$@"; }
+
+clone_if_missing() { # <url> <dir>
+  if [[ -d "$2/.git" ]]; then note "ok: $2"; else anon_git clone --depth 1 "$1" "$2"; fi
+}
+
+# --- Preflight ---------------------------------------------------------------
+step "Preflight"
+[[ "$(uname)" == "Darwin" ]] || { echo "macOS only"; exit 1; }
+
+if ! xcode-select -p >/dev/null 2>&1; then
+  echo "Xcode Command Line Tools missing. Run:  xcode-select --install   then re-run."
+  exit 1
+fi
+
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv bash)"
+else
+  echo "Homebrew missing. It needs sudo, so run it yourself:"
+  echo '  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'
+  echo "then re-run ./install.sh"
+  exit 1
+fi
+note "ok"
+
+# --- Homebrew packages -------------------------------------------------------
+step "Homebrew packages (Brewfile)"
+if brew bundle check --file="$DOTFILES/Brewfile" >/dev/null 2>&1; then
+  note "ok: all installed"
+else
+  brew bundle install --file="$DOTFILES/Brewfile"
+fi
+
+# --- Symlinks ----------------------------------------------------------------
+step "Symlinks"
+for entry in "${LINKS[@]}"; do
+  src="$DOTFILES/${entry%%|*}"
+  dest="${entry#*|}"
+  if [[ -L "$dest" && "$(readlink "$dest")" == "$src" ]]; then
+    note "ok: $dest"
+    continue
+  fi
+  mkdir -p "$(dirname "$dest")"
+  if [[ -e "$dest" || -L "$dest" ]]; then
+    mkdir -p "$BACKUP_DIR"
+    mv "$dest" "$BACKUP_DIR/"
+    note "backed up existing $dest -> $BACKUP_DIR/"
+  fi
+  ln -s "$src" "$dest"
+  note "linked: $dest"
+done
+
+# --- Machine-local files (untracked) -----------------------------------------
+step "Machine-local files"
+if [[ ! -e "$HOME/.gitconfig.local" ]]; then
+  printf '# Machine-local git config (untracked). Included from ~/dotfiles/.gitconfig.\n' > "$HOME/.gitconfig.local"
+  note "created ~/.gitconfig.local"
+else
+  note "ok: ~/.gitconfig.local"
+fi
+if [[ ! -e "$HOME/.zshrc.local" ]]; then
+  printf '# Machine-local zsh config (untracked). Sourced from ~/dotfiles/.zshrc.\n' > "$HOME/.zshrc.local"
+  note "created ~/.zshrc.local"
+else
+  note "ok: ~/.zshrc.local"
+fi
+
+# --- oh-my-zsh + plugins -----------------------------------------------------
+step "oh-my-zsh"
+if [[ -d "$HOME/.oh-my-zsh" ]]; then
+  note "ok: ~/.oh-my-zsh"
+else
+  # Plain clone instead of the omz installer, which would replace our .zshrc.
+  anon_git clone --depth 1 https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh"
+fi
+ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
+clone_if_missing https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
+clone_if_missing https://github.com/zsh-users/zsh-syntax-highlighting "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
+clone_if_missing https://github.com/zsh-users/zsh-history-substring-search "$ZSH_CUSTOM/plugins/zsh-history-substring-search"
+
+# --- tmux --------------------------------------------------------------------
+step "tmux plugins"
+clone_if_missing https://github.com/tmux-plugins/tmux-resurrect "$HOME/.config/tmux/tmux-resurrect"
+
+# --- Node (Volta) ------------------------------------------------------------
+step "Node via Volta (needed by coc.nvim and copilot.vim)"
+export VOLTA_HOME="$HOME/.volta"
+export PATH="$VOLTA_HOME/bin:$PATH"
+if node --version >/dev/null 2>&1; then  # a bare volta shim with no default node fails here
+  note "ok: node $(node --version)"
+else
+  volta install node@lts
+fi
+
+# --- Neovim ------------------------------------------------------------------
+step "Neovim plugins (vim-plug)"
+PLUG="$HOME/.local/share/nvim/site/autoload/plug.vim"
+if [[ ! -f "$PLUG" ]]; then
+  curl -fsSLo "$PLUG" --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+fi
+# vim-plug clones over https too, so the same SSH rewrite applies.
+GIT_CONFIG_GLOBAL=/dev/null nvim --headless +PlugInstall +qall >/dev/null 2>&1 \
+  && note "ok" || todo "nvim +PlugInstall failed; open nvim and run :PlugInstall to see why"
+
+# --- Fonts -------------------------------------------------------------------
+step "Fonts"
+if swift "$DOTFILES/scripts/fonts.swift" check "${REQUIRED_FONTS[@]}" >/dev/null 2>&1; then
+  note "ok"
+else
+  shopt -s nullglob
+  fonts=("$HOME"/Library/Fonts/FiraCode-*.ttf)
+  shopt -u nullglob
+  if ((${#fonts[@]})); then
+    swift "$DOTFILES/scripts/fonts.swift" register "${fonts[@]}"
+    note "registered ${#fonts[@]} FiraCode files"
+  else
+    todo "FiraCode files not found in ~/Library/Fonts (is the font-fira-code cask installed?)"
+  fi
+fi
+
+# --- iTerm2 ------------------------------------------------------------------
+step "iTerm2 prefs folder"
+current="$(defaults read com.googlecode.iterm2 PrefsCustomFolder 2>/dev/null || true)"
+if [[ "$current" == "$DOTFILES/iterm" ]]; then
+  note "ok: loading prefs from $DOTFILES/iterm"
+elif pgrep -xq iTerm2; then
+  todo "iTerm is running, so prefs weren't changed. Quit iTerm (Cmd-Q) and re-run, or set Settings > General > Settings > 'Load settings from a custom folder' to $DOTFILES/iterm"
+else
+  defaults write com.googlecode.iterm2 PrefsCustomFolder -string "$DOTFILES/iterm"
+  defaults write com.googlecode.iterm2 LoadPrefsFromCustomFolder -bool true
+  note "set: iTerm will load prefs from $DOTFILES/iterm on next launch"
+fi
+
+# --- Claude Code -------------------------------------------------------------
+step "Claude Code"
+if command -v claude >/dev/null 2>&1 || [[ -x "$HOME/.local/bin/claude" ]]; then
+  note "ok"
+else
+  todo "install Claude Code:  curl -fsSL https://claude.ai/install.sh | bash"
+fi
+
+# --- Done --------------------------------------------------------------------
+step "Health check"
+"$DOTFILES/doctor.sh" || true
+
+if ((${#TODO[@]})); then
+  step "Left for you"
+  for t in "${TODO[@]}"; do note "- $t"; done
+fi
+[[ -d "$BACKUP_DIR" ]] && note "Replaced files were backed up to $BACKUP_DIR"
+echo
+echo "Open a new terminal (or restart iTerm) to pick everything up."
