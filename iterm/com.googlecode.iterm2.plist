@@ -6561,13 +6561,9 @@
 										<key>Commands</key>
 										<array/>
 										<key>Directories</key>
-										<array>
-											<string>/Users/tim.brown</string>
-										</array>
+										<array/>
 										<key>Environment</key>
 										<dict>
-											<key>PWD</key>
-											<string>/Users/tim.brown</string>
 										</dict>
 										<key>Hostname to Shell</key>
 										<dict/>
@@ -6603,8 +6599,6 @@
 										<false/>
 										<key>Substitutions</key>
 										<dict/>
-										<key>Working Directory</key>
-										<string>/Users/tim.brown</string>
 										<key>Working Directory Poller Disabled</key>
 										<false/>
 									</dict>
