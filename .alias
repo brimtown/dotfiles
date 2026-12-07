@@ -1,4 +1,4 @@
-alias c='claude --model opus\[1m\] --effort high'
+alias c='claude --model opus\[1m\] --effort xhigh'
 alias cr='c --resume'
 alias ca='c agents'
 # Git specific
