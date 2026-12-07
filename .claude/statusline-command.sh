@@ -8,9 +8,11 @@ project_path=$(echo "$cwd" | sed "s|^$HOME|~|" | awk -F'/' '{if(NF>2) print $(NF
 model=$(echo "$input" | $JQ -r '.model.id' | sed 's/claude-//;s/-[0-9]\{8\}$//')
 effort=$(echo "$input" | $JQ -r '.effort.level // empty')
 [ -n "$effort" ] && model="$model ($effort)"
-ctx_pct=$(echo "$input" | $JQ -r '.context_window.used_percentage')
-ctx_size=$(echo "$input" | $JQ -r '.context_window.context_window_size')
-ctx_used=$((ctx_size * ctx_pct / 100 / 1000))
+# Not used_percentage: since v2.1.336 it measures against the auto-compact window, not the full context window.
+ctx_tokens=$(echo "$input" | $JQ -r '.context_window.total_input_tokens // 0')
+ctx_size=$(echo "$input" | $JQ -r '.context_window.context_window_size // 0')
+ctx_pct=$(( ctx_size > 0 ? ctx_tokens * 100 / ctx_size : 0 ))
+ctx_used=$((ctx_tokens / 1000))
 ctx_total=$((ctx_size / 1000))
 duration_ms=$(echo "$input" | $JQ -r '.cost.total_duration_ms')
 duration_min=$((duration_ms / 60000))
