@@ -1,0 +1,26 @@
+# Ghostty-format theme for Rex: base16 Oceanic Next with the darker #080c14
+# background from the iTerm "Shell" profile and themes/vim/colors/base16-oceanic-dark.vim.
+# Import with: Rex > Settings > Theme > Import, or
+#   rex -C <client> do client.theme.import path="$HOME/dotfiles/themes/rex/Oceanic Dark Custom"
+background = #080c14
+foreground = #c0c5ce
+cursor-color = #c0c5ce
+cursor-text = #080c14
+selection-background = #4f5b66
+selection-foreground = #c0c5ce
+palette = 0=#080c14
+palette = 1=#ec5f67
+palette = 2=#99c794
+palette = 3=#fac863
+palette = 4=#6699cc
+palette = 5=#c594c5
+palette = 6=#5fb3b3
+palette = 7=#c0c5ce
+palette = 8=#65737e
+palette = 9=#ec5f67
+palette = 10=#99c794
+palette = 11=#fac863
+palette = 12=#6699cc
+palette = 13=#c594c5
+palette = 14=#5fb3b3
+palette = 15=#d8dee9
