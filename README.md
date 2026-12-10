@@ -4,7 +4,7 @@
 * Theme: Base 16 Oceanic Dark (modified)
   * Rex: install.sh imports `themes/rex/Oceanic Dark Custom` when Rex is open with
     Remote Control on (Settings > General). Rex keeps its own copy.
-* Font: Commit Mono 14, +10% line height (Rex)
+* Font: Fira Code 14 in Rex: letter spacing -5%, line height +10%
 
 # Tools
 * [Rex](https://www.superlogical.com/rex) (terminal + multiplexer; config in `rex/init.lua`)

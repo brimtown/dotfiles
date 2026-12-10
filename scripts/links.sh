@@ -31,4 +31,4 @@ fi
 REQUIRED_COMMANDS=(brew zsh git gh nvim tig eza bat rg jq trash node uv rex)
 
 # Fonts the Rex theme and nvim expect (PostScript names).
-REQUIRED_FONTS=(CommitMono-Regular)
+REQUIRED_FONTS=(FiraCodeRoman-Regular)
