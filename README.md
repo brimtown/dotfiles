@@ -41,3 +41,6 @@ The full symlink list is in `scripts/links.sh`.
 | `~/.credentials` | secrets / tokens, sourced from `.zshrc` |
 | `~/.zprofile` | login-shell setup (Homebrew shellenv, other tooling hooks) |
 | `~/.config/rex/local.lua` | machine-specific Rex config; can return `{ session_homes = { Label = "~/dir" } }` |
+
+Apps already installed by hand or by company MDM can be left out of `brew bundle` with
+`export HOMEBREW_BUNDLE_CASK_SKIP="1password google-chrome"` in `~/.zshrc.local`.

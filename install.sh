@@ -47,10 +47,13 @@ note "ok"
 
 # --- Homebrew packages -------------------------------------------------------
 step "Homebrew packages (Brewfile)"
-if brew bundle check --file="$DOTFILES/Brewfile" >/dev/null 2>&1; then
-  note "ok: all installed"
-else
-  brew bundle install --file="$DOTFILES/Brewfile"
+missing="$(brewfile_missing)"
+if [[ -z "$missing" ]]; then
+  note "ok: all installed${HOMEBREW_BUNDLE_CASK_SKIP:+ (skipping casks: $HOMEBREW_BUNDLE_CASK_SKIP)}"
+elif ! brew bundle install --file="$DOTFILES/Brewfile"; then
+  # Usually a cask for an app that's already in /Applications ("already an App").
+  # Report it and keep going; nothing else here depends on it.
+  todo "brew bundle failed (see above). For apps installed by hand or by company MDM, add their casks to HOMEBREW_BUNDLE_CASK_SKIP in ~/.zshrc.local, open a new terminal and re-run"
 fi
 
 # --- Symlinks ----------------------------------------------------------------

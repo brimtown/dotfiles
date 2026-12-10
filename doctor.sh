@@ -32,8 +32,9 @@ for cmd in "${REQUIRED_COMMANDS[@]}"; do
 done
 
 section "Homebrew"
-if brew bundle check --file="$DOTFILES/Brewfile" >/dev/null 2>&1; then ok "Brewfile satisfied"
-else bad "Brewfile not satisfied (run: brew bundle --file=$DOTFILES/Brewfile)"
+missing="$(brewfile_missing)"
+if [[ -z "$missing" ]]; then ok "Brewfile satisfied${HOMEBREW_BUNDLE_CASK_SKIP:+ (skipping casks: $HOMEBREW_BUNDLE_CASK_SKIP)}"
+else bad "Brewfile not satisfied: ${missing//$'\n'/, } (run install.sh)"
 fi
 
 section "Plugins"

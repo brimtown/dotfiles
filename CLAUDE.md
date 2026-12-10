@@ -49,8 +49,11 @@ and iTerm parts). Changes on master never need porting to it by hand.
 - **Shell aliases:** interactively `ls` is `eza`, `rm` is `trash`, `vim` is `nvim`.
   The `rm`/`ls` aliases are skipped when `$CLAUDECODE` is set, since Claude Code
   snapshots aliases into its own shell. In scripts use `command ls`, `/bin/rm`.
-- **Casks for apps installed by hand** (Rex, 1Password, Chrome) fail `brew bundle`
-  with "already an App". Run `brew install --cask --adopt <cask>` once; it needs sudo.
+- **Casks for apps installed by hand or by company MDM** (Rex, 1Password, Chrome) fail
+  `brew bundle` with "already an App". List them in `HOMEBREW_BUNDLE_CASK_SKIP` in
+  `~/.zshrc.local`: brew bundle skips them, and install.sh/doctor.sh ignore them.
+  install.sh keeps going (with a TODO) if `brew bundle` fails anyway. The other fix is
+  `brew install --cask --adopt <cask>` (needs sudo), but not for MDM-managed apps.
 - **sudo from Claude / `!` commands** has no TTY, so password prompts fail. Enable
   Touch ID for sudo (`/etc/pam.d/sudo_local`, from Apple's `.template`). Writing that
   file from Rex fails with "Operation not permitted" (TCC): do it once in Terminal.app.

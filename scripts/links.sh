@@ -32,3 +32,17 @@ REQUIRED_COMMANDS=(brew zsh git gh nvim tig eza bat rg jq trash node uv rex)
 
 # Fonts the Rex theme and nvim expect (PostScript names).
 REQUIRED_FONTS=(FiraCodeRoman-Regular)
+
+# Brewfile entries `brew bundle check` reports missing, minus casks/formulae listed in
+# HOMEBREW_BUNDLE_CASK_SKIP / HOMEBREW_BUNDLE_BREW_SKIP (set those in ~/.zshrc.local for
+# apps installed by hand or by company MDM). `brew bundle install` honors the skip lists,
+# but `brew bundle check` doesn't. Prints "<Type> <name>" per line; nothing = all good.
+brewfile_missing() {
+  local out kind name skip=" ${HOMEBREW_BUNDLE_CASK_SKIP:-} ${HOMEBREW_BUNDLE_BREW_SKIP:-} "
+  out="$(brew bundle check --verbose --file="$DOTFILES/Brewfile" 2>&1)" && return 0
+  if ! grep -q 'needs to be' <<<"$out"; then echo "(brew bundle check failed)"; return 0; fi
+  sed -nE 's/^[^A-Za-z]*([A-Z][a-z]+) ([^ ]+) needs to be .*/\1 \2/p' <<<"$out" |
+    while read -r kind name; do
+      if [[ "$skip" != *" $name "* ]]; then echo "$kind $name"; fi
+    done
+}
