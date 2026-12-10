@@ -153,6 +153,21 @@ else
   fi
 fi
 
+# --- macOS + app prefs (not file-based, so set with defaults) ----------------
+step "macOS prefs"
+defaults write -g KeyRepeat -int 2          # fastest key repeat
+defaults write -g InitialKeyRepeat -int 15  # shortest delay before repeat
+# Rectangle: cmd+opt+f maximizes (keyCode 3 = F; cmd 1<<20 + opt 1<<19).
+# Rectangle rewrites its prefs on quit, so only change them while it's not running.
+if [[ "$(defaults read com.knollsoft.Rectangle maximize 2>/dev/null | tr -d ' \n')" == "{keyCode=3;modifierFlags=1572864;}" ]]; then
+  note "ok"
+elif pgrep -xq Rectangle; then
+  todo "Rectangle is running, so its maximize shortcut wasn't set. Quit it and re-run, or set Maximize to cmd+opt+f in its settings"
+else
+  defaults write com.knollsoft.Rectangle maximize -dict keyCode -int 3 modifierFlags -int 1572864
+  note "set: Rectangle maximize = cmd+opt+f"
+fi
+
 # --- Claude Code -------------------------------------------------------------
 step "Claude Code"
 if command -v claude >/dev/null 2>&1 || [[ -x "$HOME/.local/bin/claude" ]]; then
