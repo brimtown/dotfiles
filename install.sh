@@ -181,7 +181,7 @@ else
   note "set: Rectangle cmd+opt + f/arrows"
 fi
 # Rex: Fira Code 14 tightened (-5% letter spacing) with 10% extra line height, sidebar on the
-# left, compact panes, copy on select.
+# left, compact panes, copy on select, no animations, inactive panes dimmed to 85%.
 # Keys found via `rex actions` + the plist.
 REX_PREFS=(
   "Workspace.terminalFontName|string|Fira Code"
@@ -194,6 +194,13 @@ REX_PREFS=(
   "Workspace.tabStyle|string|vertical"
   "Workspace.paneDensity|string|compact"
   "Workspace.terminalCopyOnSelect|bool|1"
+  "Workspace.terminalPaddingY|float|1"             # minimal vertical padding
+  "Workspace.animationStyle|string|off"
+  "Workspace.inactivePaneContentOpacity|float|0.85"  # dim panes you're not in
+  "Workspace.inactivePaneSurfaceOpacity|float|0.85"
+  "Workspace.showsActivePaneBorder|bool|0"
+  "Workspace.tintsPanesWithProgramBackground|bool|1"
+  "Workspace.tabIconTintMode|string|off"
 )
 rex_ok=1
 for p in "${REX_PREFS[@]}"; do
@@ -207,7 +214,7 @@ elif pgrep -xq Rex; then
 else
   for p in "${REX_PREFS[@]}"; do
     IFS='|' read -r key type val <<<"$p"
-    [[ "$type" == bool && "$val" == 1 ]] && val=true
+    if [[ "$type" == bool ]]; then [[ "$val" == 1 ]] && val=true || val=false; fi
     defaults write com.superlogical.rex "$key" "-$type" "$val"
   done
   note "set: Rex font, sidebar, compact panes, copy on select"
