@@ -2,14 +2,12 @@
 # Install with ./install.sh (or `brew bundle --file=Brewfile`).
 
 # Shell & core tools
-brew "zsh"
 brew "bash"
 brew "coreutils"
 brew "make"
 brew "git"
 brew "gh"
 brew "tig"
-brew "tmux"
 brew "neovim"
 brew "bat"
 brew "eza"
@@ -17,16 +15,15 @@ brew "ripgrep"
 brew "jq"
 brew "trash", link: true  # conflicts with macOS /usr/bin/trash
 brew "wget"
-brew "direnv"
-brew "gnupg"
 
 # Languages / version managers
-brew "go"
-brew "pyenv"
-brew "uv"
+brew "go"      # vim-go
+brew "uv"      # python + python versions
 brew "volta"   # node for coc.nvim + copilot.vim
 
 # Apps & fonts
-cask "iterm2"
+cask "rex-app"
+cask "1password"
+cask "google-chrome"
 cask "rectangle"
 cask "font-fira-code"
