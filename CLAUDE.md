@@ -28,8 +28,10 @@ and iTerm parts). Changes on master never need porting to it by hand.
 
 - `Brewfile`: packages for every machine. Keep it to things the configs here use
   or every machine wants.
-- `scripts/links.sh`: the symlink list, required commands and fonts. Shared by
-  `install.sh` and `doctor.sh`, so add new links there, not in either script.
+- `scripts/links.sh`: shared by `install.sh` and `doctor.sh`. Finds Homebrew
+  (`/opt/homebrew` on Apple Silicon, `/usr/local` on Intel), sets `HAS_*` flags for
+  optional apps, and lists the symlinks, required commands and fonts. Add new links
+  there, not in either script.
 - `scripts/fonts.swift`: checks/registers fonts (see gotchas).
 - `rex/init.lua`: Rex keybindings (ex-tmux prefix, vim-aware pane focus, cmd+t Claude tab).
 - `.claude/`: Claude Code settings and status line, symlinked into `~/.claude/`.

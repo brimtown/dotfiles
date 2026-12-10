@@ -1,9 +1,13 @@
 # Uncomment below and run `zprof` to profile
 # zmodload zsh/zprof
 
-# Homebrew (usually already done by ~/.zprofile; this covers machines where it isn't)
-if [[ -z "$HOMEBREW_PREFIX" && -x /opt/homebrew/bin/brew ]]; then
-  eval "$(/opt/homebrew/bin/brew shellenv zsh)"
+# Homebrew (usually already done by ~/.zprofile; this covers machines where it isn't).
+# /opt/homebrew on Apple Silicon, /usr/local on Intel.
+if [[ -z "$HOMEBREW_PREFIX" ]]; then
+  for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [[ -x $_brew ]]; then eval "$($_brew shellenv zsh)"; break; fi
+  done
+  unset _brew
 fi
 
 export PATH="$HOME/.local/bin:$PATH"

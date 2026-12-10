@@ -35,9 +35,7 @@ if ! xcode-select -p >/dev/null 2>&1; then
   exit 1
 fi
 
-if [[ -x /opt/homebrew/bin/brew ]]; then
-  eval "$(/opt/homebrew/bin/brew shellenv bash)"
-else
+if [[ -z "$BREW" ]]; then  # found (and shellenv loaded) by scripts/links.sh
   echo "Homebrew missing. It needs sudo, so run it yourself:"
   echo '  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'
   echo "then re-run ./install.sh"
@@ -183,60 +181,66 @@ else
   done
   note "set: Rectangle cmd+opt + f/arrows"
 fi
-# Rex: Fira Code 14 tightened (-5% letter spacing) with 10% extra line height, sidebar on the
-# left, compact panes, copy on select, no animations, inactive panes dimmed to 85%.
-# Keys found via `rex actions` + the plist.
-REX_PREFS=(
-  "Workspace.terminalFontName|string|Fira Code"
-  "Workspace.terminalFontPointSize|float|14"
-  "Workspace.terminalFontStyle|string|Regular"     # unset falls back to Light
-  "Workspace.terminalCharacterSpacing|string|-5.0%"
-  "Workspace.terminalAllowsLigatures|bool|1"
-  "Workspace.terminalCellHeightPercent|int|10"     # percent of extra space between lines
-  "Workspace.sidebarPosition|string|left"
-  "Workspace.tabStyle|string|vertical"
-  "Workspace.paneDensity|string|compact"
-  "Workspace.terminalCopyOnSelect|bool|1"
-  "Workspace.animationStyle|string|off"
-  "Workspace.inactivePaneContentOpacity|float|0.85"  # dim panes you're not in
-  "Workspace.inactivePaneSurfaceOpacity|float|0.85"
-  "Workspace.showsActivePaneBorder|bool|0"
-  "Workspace.tintsPanesWithProgramBackground|bool|1"
-  "Workspace.tabIconTintMode|string|off"
-)
-rex_ok=1
-for p in "${REX_PREFS[@]}"; do
-  IFS='|' read -r key type val <<<"$p"
-  [[ "$(defaults read com.superlogical.rex "$key" 2>/dev/null)" == "$val" ]] || rex_ok=0
-done
-if ((rex_ok)); then
-  note "ok: Rex prefs"
-elif pgrep -xq Rex; then
-  todo "Rex is running, so its prefs weren't set. Quit Rex and re-run"
+# --- Rex (only where it's installed) -------------------------------------------
+step "Rex"
+if ((!HAS_REX)); then
+  note "skipped: Rex isn't installed"
 else
+  # Fira Code 14 tightened (-5% letter spacing) with 10% extra line height, sidebar on the
+  # left, compact panes, copy on select, no animations, inactive panes dimmed to 85%.
+  # Keys found via `rex actions` + the plist.
+  REX_PREFS=(
+    "Workspace.terminalFontName|string|Fira Code"
+    "Workspace.terminalFontPointSize|float|14"
+    "Workspace.terminalFontStyle|string|Regular"     # unset falls back to Light
+    "Workspace.terminalCharacterSpacing|string|-5.0%"
+    "Workspace.terminalAllowsLigatures|bool|1"
+    "Workspace.terminalCellHeightPercent|int|10"     # percent of extra space between lines
+    "Workspace.sidebarPosition|string|left"
+    "Workspace.tabStyle|string|vertical"
+    "Workspace.paneDensity|string|compact"
+    "Workspace.terminalCopyOnSelect|bool|1"
+    "Workspace.animationStyle|string|off"
+    "Workspace.inactivePaneContentOpacity|float|0.85"  # dim panes you're not in
+    "Workspace.inactivePaneSurfaceOpacity|float|0.85"
+    "Workspace.showsActivePaneBorder|bool|0"
+    "Workspace.tintsPanesWithProgramBackground|bool|1"
+    "Workspace.tabIconTintMode|string|off"
+  )
+  rex_ok=1
   for p in "${REX_PREFS[@]}"; do
     IFS='|' read -r key type val <<<"$p"
-    if [[ "$type" == bool ]]; then [[ "$val" == 1 ]] && val=true || val=false; fi
-    defaults write com.superlogical.rex "$key" "-$type" "$val"
+    [[ "$(defaults read com.superlogical.rex "$key" 2>/dev/null)" == "$val" ]] || rex_ok=0
   done
-  note "set: Rex font, sidebar, compact panes, copy on select"
-fi
-# Rex reads ~/.config/rex/init.lua only at startup or on reload, so a Rex that was already
-# open when the link was made runs without its bindings until reloaded.
-if pgrep -xq Rex && rex do client.config.reload >/dev/null 2>&1; then
-  note "reloaded Rex config"
-fi
-# Rex theme: stored as an opaque blob in Rex's prefs, so import the file through the
-# running app instead. Needs Rex open with Settings > General > Remote Control on.
-REX_THEME="Oceanic Dark Custom"
-if [[ "$(defaults read com.superlogical.rex Workspace.darkThemeID 2>/dev/null)" == custom-* ]]; then
-  note "ok: Rex theme"
-elif rex do client.theme.import path="$DOTFILES/themes/rex/$REX_THEME" >/dev/null 2>&1 &&
-     rex do client.setting.themes.dark.palette value="$REX_THEME" >/dev/null 2>&1 &&
-     rex do client.setting.interface.appearance.scheme value=dark >/dev/null 2>&1; then
-  note "set: Rex theme $REX_THEME (dark)"
-else
-  todo "import the Rex theme: open Rex, turn on Settings > General > Remote Control, re-run"
+  if ((rex_ok)); then
+    note "ok: Rex prefs"
+  elif pgrep -xq Rex; then
+    todo "Rex is running, so its prefs weren't set. Quit Rex and re-run"
+  else
+    for p in "${REX_PREFS[@]}"; do
+      IFS='|' read -r key type val <<<"$p"
+      if [[ "$type" == bool ]]; then [[ "$val" == 1 ]] && val=true || val=false; fi
+      defaults write com.superlogical.rex "$key" "-$type" "$val"
+    done
+    note "set: Rex font, sidebar, compact panes, copy on select"
+  fi
+  # Rex reads ~/.config/rex/init.lua only at startup or on reload, so a Rex that was already
+  # open when the link was made runs without its bindings until reloaded.
+  if pgrep -xq Rex && rex do client.config.reload >/dev/null 2>&1; then
+    note "reloaded Rex config"
+  fi
+  # Theme: stored as an opaque blob in Rex's prefs, so import the file through the
+  # running app instead. Needs Rex open with Settings > General > Remote Control on.
+  REX_THEME="Oceanic Dark Custom"
+  if [[ "$(defaults read com.superlogical.rex Workspace.darkThemeID 2>/dev/null)" == custom-* ]]; then
+    note "ok: Rex theme"
+  elif rex do client.theme.import path="$DOTFILES/themes/rex/$REX_THEME" >/dev/null 2>&1 &&
+       rex do client.setting.themes.dark.palette value="$REX_THEME" >/dev/null 2>&1 &&
+       rex do client.setting.interface.appearance.scheme value=dark >/dev/null 2>&1; then
+    note "set: Rex theme $REX_THEME (dark)"
+  else
+    todo "import the Rex theme: open Rex, turn on Settings > General > Remote Control, re-run"
+  fi
 fi
 
 # --- Claude Code -------------------------------------------------------------

@@ -1,8 +1,27 @@
-# Symlinks managed by install.sh and checked by doctor.sh.
-# Format: "<path in repo>|<target path>". Sourced, not executed.
+# Shared by install.sh and doctor.sh: finds Homebrew, which optional apps are installed,
+# and lists the symlinks, required commands and fonts. Sourced, not executed.
 
 DOTFILES="${DOTFILES:-$HOME/dotfiles}"
 
+# Homebrew: /opt/homebrew on Apple Silicon, /usr/local on Intel.
+BREW=""
+for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+  if [[ -x "$b" ]]; then BREW="$b"; break; fi
+done
+if [[ -n "$BREW" ]]; then eval "$("$BREW" shellenv bash)"; fi
+
+# Rex: its setup steps and checks only run where it's installed. Its CLI is only on
+# PATH inside Rex, so add it here too (for running these scripts from Terminal.app).
+HAS_REX=0
+if [[ -d /Applications/Rex.app ]]; then HAS_REX=1; fi
+REX_CLI_DIR="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS"
+if [[ -d "$REX_CLI_DIR" ]]; then PATH="$PATH:$REX_CLI_DIR"; fi
+# Rex can't run on Intel Macs, so brew bundle shouldn't try to install it there.
+if [[ "$(uname -m)" == x86_64 ]]; then
+  export HOMEBREW_BUNDLE_CASK_SKIP="${HOMEBREW_BUNDLE_CASK_SKIP:+$HOMEBREW_BUNDLE_CASK_SKIP }rex-app"
+fi
+
+# Symlinks. Format: "<path in repo>|<target path>".
 LINKS=(
   ".zshrc|$HOME/.zshrc"
   ".alias|$HOME/.alias"
@@ -28,7 +47,8 @@ if [[ -d "$VSCODE_USER" ]]; then
 fi
 
 # Commands the configs expect to exist.
-REQUIRED_COMMANDS=(brew zsh git gh nvim tig eza bat rg jq trash node uv rex)
+REQUIRED_COMMANDS=(brew zsh git gh nvim tig eza bat rg jq trash node uv)
+if ((HAS_REX)); then REQUIRED_COMMANDS+=(rex); fi
 
 # Fonts the Rex theme and nvim expect (PostScript names).
 REQUIRED_FONTS=(FiraCodeRoman-Regular)

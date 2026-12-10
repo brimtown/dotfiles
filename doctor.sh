@@ -6,9 +6,8 @@ set -uo pipefail
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export DOTFILES
 # shellcheck source=scripts/links.sh
-source "$DOTFILES/scripts/links.sh"
+source "$DOTFILES/scripts/links.sh"  # also puts Homebrew on PATH
 
-[[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv bash)"
 export PATH="$HOME/.volta/bin:$HOME/.local/bin:$HOME/.pyenv/shims:$PATH"
 
 problems=0
