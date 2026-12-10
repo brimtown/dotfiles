@@ -14,15 +14,16 @@ alias gpf='git push --force-with-lease'
 alias gs='git status'
 alias gup='git pull --rebase'
 alias up=gup
-alias gsha='cherryPickHashes'
 alias gwl='git worktree list'
-alias tt='tmuxTransform'
 alias rebasemaster='git fetch && git rebase origin/master'
 alias rebaseprod='git fetch &&git rebase origin/preprod'
 alias rebasepreprod=rebaseprod
 alias recentbranches='git for-each-ref --sort=-committerdate refs/heads/ --format="%(refname:short)" | head -n 10'
 
-alias rm='trash'
-alias ls='eza -F'
+# Interactive niceties only. Claude Code snapshots these aliases into its own shell,
+# where trash/eza output and behavior get in the way, so skip them there.
+if [[ -z "$CLAUDECODE" ]]; then
+  alias rm='trash'
+  alias ls='eza -F'
+fi
 alias vim='nvim'
-alias mux='tmux'
