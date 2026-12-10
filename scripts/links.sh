@@ -6,17 +6,14 @@ DOTFILES="${DOTFILES:-$HOME/dotfiles}"
 LINKS=(
   ".zshrc|$HOME/.zshrc"
   ".alias|$HOME/.alias"
-  ".functions|$HOME/.functions"
   ".gitconfig|$HOME/.gitconfig"
   ".tigrc|$HOME/.tigrc"
-  ".tmux.conf|$HOME/.tmux.conf"
   ".nvimrc|$HOME/.config/nvim/init.vim"
   "coc-settings.json|$HOME/.config/nvim/coc-settings.json"
   "themes/vim/colors/base16-oceanic-dark.vim|$HOME/.config/nvim/colors/base16-oceanic-dark.vim"
   "bat/config|$HOME/.config/bat/config"
   "rex/init.lua|$HOME/.config/rex/init.lua"
   ".claude/settings.json|$HOME/.claude/settings.json"
-  ".claude/hooks|$HOME/.claude/hooks"
   ".claude/statusline-command.sh|$HOME/.claude/statusline-command.sh"
 )
 
@@ -30,7 +27,7 @@ if [[ -d "$VSCODE_USER" ]]; then
 fi
 
 # Commands the configs expect to exist.
-REQUIRED_COMMANDS=(brew zsh git gh nvim tmux tig eza bat rg jq trash node pyenv)
+REQUIRED_COMMANDS=(brew zsh git gh nvim tig eza bat rg jq trash node uv rex)
 
-# Fonts the iTerm profile uses (PostScript names).
+# Fonts the Rex theme and nvim expect (PostScript names).
 REQUIRED_FONTS=(FiraCodeRoman-Regular)

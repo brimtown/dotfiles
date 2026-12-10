@@ -22,7 +22,6 @@ Plug 'neoclide/coc.nvim', {'branch': 'release'}
 Plug 'Olical/vim-enmasse'
 Plug 'scrooloose/nerdtree'
 Plug 'sheerun/vim-polyglot'
-Plug 'sjl/vitality.vim'
 Plug 'tpope/vim-commentary'
 Plug 'tpope/vim-fugitive'
 Plug 'tpope/vim-rhubarb'
@@ -146,7 +145,7 @@ nnoremap <S-Right> :vertical resize +3<CR>
 nnoremap <S-Up> :resize -3<CR>
 nnoremap <S-Down> :resize +3<CR>
 
-" allow copying from nvim to system clipboard within tmux
+" copy to the system clipboard
 vnoremap <S-y> "+y
 
 " search
