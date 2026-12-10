@@ -30,3 +30,6 @@ palette = 22=#022800
 palette = 28=#044700
 palette = 52=#3d0100
 palette = 88=#5c0200
+# Claude accent: Oceanic orange (base09) and a lighter tint for the spinner shimmer.
+palette = 209=#f99157
+palette = 216=#fbbd9a

@@ -143,13 +143,13 @@ if swift "$DOTFILES/scripts/fonts.swift" check "${REQUIRED_FONTS[@]}" >/dev/null
   note "ok"
 else
   shopt -s nullglob
-  fonts=("$HOME"/Library/Fonts/FiraCode-*.ttf)
+  fonts=("$HOME"/Library/Fonts/CommitMono-*.otf)
   shopt -u nullglob
   if ((${#fonts[@]})); then
     swift "$DOTFILES/scripts/fonts.swift" register "${fonts[@]}"
-    note "registered ${#fonts[@]} FiraCode files"
+    note "registered ${#fonts[@]} CommitMono files"
   else
-    todo "FiraCode files not found in ~/Library/Fonts (is the font-fira-code cask installed?)"
+    todo "CommitMono files not found in ~/Library/Fonts (is the font-commit-mono cask installed?)"
   fi
 fi
 
@@ -180,12 +180,12 @@ else
   done
   note "set: Rectangle cmd+opt + f/arrows"
 fi
-# Rex: Fira Code 14, sidebar on the left, compact panes, copy on select.
+# Rex: Commit Mono 14 with 10% extra line height, sidebar on the left, compact panes, copy on select.
 # Keys found via `rex actions` + the plist.
 REX_PREFS=(
-  "Workspace.terminalFontName|string|Fira Code"
+  "Workspace.terminalFontName|string|CommitMono"
   "Workspace.terminalFontPointSize|float|14"
-  "Workspace.terminalFontStyle|string|Regular"   # unset falls back to Light
+  "Workspace.terminalCellHeightPercent|int|10"     # percent of extra space between lines
   "Workspace.sidebarPosition|string|left"
   "Workspace.tabStyle|string|vertical"
   "Workspace.paneDensity|string|compact"

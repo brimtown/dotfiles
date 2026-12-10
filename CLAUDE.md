@@ -38,7 +38,7 @@ and iTerm parts). Changes on master never need porting to it by hand.
 
 - **Font casks can install without registering.** Files in `~/Library/Fonts` were
   ignored by the font system and the terminal silently fell back to Menlo.
-  `swift scripts/fonts.swift check FiraCodeRoman-Regular` verifies;
+  `swift scripts/fonts.swift check CommitMono-Regular` verifies;
   install.sh registers them.
 - **`.gitconfig` rewrites `https://github.com/` to SSH.** Public clones fail on a
   machine without an SSH key. Use `GIT_CONFIG_GLOBAL=/dev/null git clone ...`

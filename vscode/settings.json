@@ -74,7 +74,7 @@
     "**/.ammonite": true
   },
   "workbench.colorTheme": "Deep Ocean - Blue",
-  "editor.fontFamily": "'Fira Code', Menlo, Monaco, 'Courier New', monospace",
+  "editor.fontFamily": "CommitMono, Menlo, Monaco, 'Courier New', monospace",
   "editor.fontSize": 14,
   "datadog.staticAnalysis.notification.suppressOnboarding": true,
   "explorer.confirmDragAndDrop": false,
