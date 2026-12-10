@@ -25,7 +25,6 @@
 [mergetool "vimdiff"]
   cmd = nvim -d $LOCAL $REMOTE $BASE $MERGED -c '$wincmd w' -c 'wincmd J'
 [core]
-	fsmonitor = true
 	untrackedCache = true
 	commitGraph = true
 
