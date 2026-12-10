@@ -4,6 +4,8 @@
 #
 # Steps that need a human (sudo / GUI) are reported and skipped, never forced:
 #   - Xcode Command Line Tools, Homebrew itself
+#   - iTerm prefs folder, if iTerm is running (iTerm overwrites prefs on quit)
+#   - Rex and Rectangle prefs, if those apps are running (same reason)
 set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -101,6 +103,12 @@ clone_if_missing https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/p
 clone_if_missing https://github.com/zsh-users/zsh-syntax-highlighting "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
 clone_if_missing https://github.com/zsh-users/zsh-history-substring-search "$ZSH_CUSTOM/plugins/zsh-history-substring-search"
 
+# --- tmux (only where it's installed) -------------------------------------------
+if ((HAS_TMUX)); then
+  step "tmux plugins"
+  clone_if_missing https://github.com/tmux-plugins/tmux-resurrect "$HOME/.config/tmux/tmux-resurrect"
+fi
+
 # --- Node (Volta) ------------------------------------------------------------
 step "Node via Volta (needed by coc.nvim and copilot.vim)"
 export VOLTA_HOME="$HOME/.volta"
@@ -151,6 +159,21 @@ else
     note "registered ${#fonts[@]} FiraCode files"
   else
     todo "FiraCode files not found in ~/Library/Fonts (is the font-fira-code cask installed?)"
+  fi
+fi
+
+# --- iTerm2 (only where it's installed) -----------------------------------------
+if ((HAS_ITERM)); then
+  step "iTerm2 prefs folder"
+  current="$(defaults read com.googlecode.iterm2 PrefsCustomFolder 2>/dev/null || true)"
+  if [[ "$current" == "$DOTFILES/iterm" ]]; then
+    note "ok: loading prefs from $DOTFILES/iterm"
+  elif pgrep -xq iTerm2; then
+    todo "iTerm is running, so prefs weren't changed. Quit iTerm (Cmd-Q) and re-run, or set Settings > General > Settings > 'Load settings from a custom folder' to $DOTFILES/iterm"
+  else
+    defaults write com.googlecode.iterm2 PrefsCustomFolder -string "$DOTFILES/iterm"
+    defaults write com.googlecode.iterm2 LoadPrefsFromCustomFolder -bool true
+    note "set: iTerm will load prefs from $DOTFILES/iterm on next launch"
   fi
 fi
 

@@ -37,11 +37,15 @@ else bad "Brewfile not satisfied: ${missing//$'\n'/, } (run install.sh)"
 fi
 
 section "Plugins"
-for d in "$HOME/.oh-my-zsh" \
-         "$HOME/.oh-my-zsh/custom/plugins/zsh-autosuggestions" \
-         "$HOME/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting" \
-         "$HOME/.oh-my-zsh/custom/plugins/zsh-history-substring-search" \
-         "$HOME/.local/share/nvim/site/autoload/plug.vim"; do
+plugin_dirs=(
+  "$HOME/.oh-my-zsh"
+  "$HOME/.oh-my-zsh/custom/plugins/zsh-autosuggestions"
+  "$HOME/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting"
+  "$HOME/.oh-my-zsh/custom/plugins/zsh-history-substring-search"
+  "$HOME/.local/share/nvim/site/autoload/plug.vim"
+)
+if ((HAS_TMUX)); then plugin_dirs+=("$HOME/.config/tmux/tmux-resurrect"); fi
+for d in "${plugin_dirs[@]}"; do
   [[ -e "$d" ]] && ok "$d" || bad "$d missing"
 done
 
@@ -59,6 +63,29 @@ for f in "${REQUIRED_FONTS[@]}"; do
   swift "$DOTFILES/scripts/fonts.swift" check "$f" >/dev/null 2>&1 \
     && ok "$f" || bad "$f doesn't load (run install.sh to register fonts)"
 done
+
+if ((HAS_TMUX)); then
+  section "tmux"
+  # Separate socket so this never touches a real tmux server.
+  sock="doctor-$$"
+  if tmux -L "$sock" -f "$HOME/.tmux.conf" new-session -d -s doctor 2>/dev/null \
+     && sleep 1 && tmux -L "$sock" has-session -t doctor 2>/dev/null; then
+    ok "session starts and stays up"
+  else
+    bad "tmux session exits right away (check default-command / default-shell in .tmux.conf)"
+  fi
+  tmux -L "$sock" kill-server 2>/dev/null
+  rm -f "${TMUX_TMPDIR:-/tmp}/tmux-$(id -u)/$sock"  # kill-server leaves the socket file
+fi
+
+if ((HAS_ITERM)); then
+  section "iTerm2"
+  folder="$(defaults read com.googlecode.iterm2 PrefsCustomFolder 2>/dev/null || true)"
+  load="$(defaults read com.googlecode.iterm2 LoadPrefsFromCustomFolder 2>/dev/null || true)"
+  if [[ "$folder" == "$DOTFILES/iterm" && "$load" == "1" ]]; then ok "loads prefs from $folder"
+  else bad "iTerm isn't loading prefs from $DOTFILES/iterm"
+  fi
+fi
 
 echo
 if ((problems)); then echo "$problems problem(s) found."; else echo "All good."; fi

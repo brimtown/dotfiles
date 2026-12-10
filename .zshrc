@@ -50,6 +50,9 @@ export EDITOR=nvim
 export GIT_EDITOR=$EDITOR
 export VISUAL=nvim
 
+# iTerm shell integration, on machines where it was installed (iTerm2 > Install Shell Integration)
+[ -f ~/.iterm2_shell_integration.zsh ] && source ~/.iterm2_shell_integration.zsh
+
 # Written by fzf's installer (run by vim-plug); kept so it doesn't re-append itself here.
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 

@@ -12,6 +12,7 @@
 * tig
 * zsh (oh-my-zsh)
 * [Rectangle](https://rectangleapp.com/)
+* tmux + iTerm2, only on machines that still have them (`.tmux.conf`, `iterm/`)
 
 # Setup
 
@@ -24,7 +25,8 @@ cd ~/dotfiles && ./install.sh
 
 `install.sh` can be re-run safely. It installs the `Brewfile`, symlinks configs
 (backing up anything it replaces to `~/.dotfiles-backup/`), installs oh-my-zsh +
-plugins, vim-plug + plugins, node via Volta, and registers fonts. It also clones my private notes repo
+plugins, vim-plug + plugins, node via Volta, and registers fonts. Where they're installed,
+it also sets up Rex, tmux (tmux-resurrect) and iTerm (prefs from `iterm/`). It clones my private notes repo
 (`brimtown/timwiki`) to `~/timwiki` and links `~/vimwiki` to it, once SSH to GitHub
 works. Anything that needs you is listed at the end.
 

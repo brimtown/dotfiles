@@ -20,9 +20,11 @@ Personal macOS dotfiles. Configs live here and are symlinked into place.
 The repo has no per-machine modes. Anything machine-specific goes in the untracked
 local files listed in README.md, never in tracked files.
 
-The one exception: an old Intel Mac that can't run Rex still uses iTerm + tmux. It
-tracks the `intel-mac` branch, which updates by `git merge master` (keeping its tmux
-and iTerm parts). Changes on master never need porting to it by hand.
+Apps a machine may not have (Rex, tmux, iTerm, VS Code) are set up only where they're
+installed, using checks in `scripts/links.sh`. That's how master covers both the Rex
+Macs and an old Intel Mac that can't run Rex and still uses iTerm + tmux. (The
+`intel-mac` branch that used to hold the tmux/iTerm parts is retired; every machine
+tracks master.)
 
 ## Layout
 
@@ -34,10 +36,17 @@ and iTerm parts). Changes on master never need porting to it by hand.
   there, not in either script.
 - `scripts/fonts.swift`: checks/registers fonts (see gotchas).
 - `rex/init.lua`: Rex keybindings (ex-tmux prefix, vim-aware pane focus, cmd+t Claude tab).
+- `.tmux.conf`, `iterm/com.googlecode.iterm2.plist`: tmux config and iTerm prefs (iTerm
+  loads them from this folder), set up only where tmux / iTerm are installed. tmux has
+  no Claude Code hooks anymore; they cluttered Claude's settings.
 - `.claude/`: Claude Code settings and status line, symlinked into `~/.claude/`.
 
 ## Gotchas (all hit for real during setup)
 
+- **iTerm overwrites its prefs on quit.** Don't edit the plist (or `defaults write`
+  iTerm keys) while iTerm is running. Have the user quit it first, or change the
+  setting in iTerm's UI. iTerm also writes back to the repo copy, so expect diffs
+  in the plist after upgrades and review them before committing.
 - **Font casks can install without registering.** Files in `~/Library/Fonts` were
   ignored by the font system and the terminal silently fell back to Menlo.
   `swift scripts/fonts.swift check FiraCodeRoman-Regular` verifies;
@@ -63,5 +72,7 @@ and iTerm parts). Changes on master never need porting to it by hand.
   startup or on `rex do client.config.reload`. Check with `rex actions | grep claude_tab`.
 - **Cask adopt/upgrade from Rex** fails with `chgrp ... Operation not permitted` until
   Rex has System Settings > Privacy & Security > App Management (then restart Rex).
+- **tmux exiting immediately** means `default-command` / `default-shell` points at
+  something that isn't installed. `doctor.sh` tests a real session on a separate socket.
 - **Volta shims:** `command -v node` can succeed with no default node installed.
   Test with `node --version` instead.

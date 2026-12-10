@@ -16,6 +16,12 @@ HAS_REX=0
 if [[ -d /Applications/Rex.app ]]; then HAS_REX=1; fi
 REX_CLI_DIR="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS"
 if [[ -d "$REX_CLI_DIR" ]]; then PATH="$PATH:$REX_CLI_DIR"; fi
+# tmux and iTerm: Rex replaced both, but machines that still have them (like the Intel
+# Mac, which can't run Rex) keep their config. Only set up where they're installed.
+HAS_TMUX=0
+if command -v tmux >/dev/null 2>&1; then HAS_TMUX=1; fi
+HAS_ITERM=0
+if [[ -d /Applications/iTerm.app ]]; then HAS_ITERM=1; fi
 # Rex can't run on Intel Macs, so brew bundle shouldn't try to install it there.
 if [[ "$(uname -m)" == x86_64 ]]; then
   export HOMEBREW_BUNDLE_CASK_SKIP="${HOMEBREW_BUNDLE_CASK_SKIP:+$HOMEBREW_BUNDLE_CASK_SKIP }rex-app"
@@ -45,6 +51,7 @@ if [[ -d "$VSCODE_USER" ]]; then
     "vscode/keybindings.json|$VSCODE_USER/keybindings.json"
   )
 fi
+if ((HAS_TMUX)); then LINKS+=(".tmux.conf|$HOME/.tmux.conf"); fi
 
 # Commands the configs expect to exist.
 REQUIRED_COMMANDS=(brew zsh git gh nvim tig eza bat rg jq trash node uv)
