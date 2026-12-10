@@ -194,7 +194,6 @@ REX_PREFS=(
   "Workspace.tabStyle|string|vertical"
   "Workspace.paneDensity|string|compact"
   "Workspace.terminalCopyOnSelect|bool|1"
-  "Workspace.terminalPaddingY|float|1"             # minimal vertical padding
   "Workspace.animationStyle|string|off"
   "Workspace.inactivePaneContentOpacity|float|0.85"  # dim panes you're not in
   "Workspace.inactivePaneSurfaceOpacity|float|0.85"
