@@ -157,15 +157,28 @@ fi
 step "macOS prefs"
 defaults write -g KeyRepeat -int 2          # fastest key repeat
 defaults write -g InitialKeyRepeat -int 15  # shortest delay before repeat
-# Rectangle: cmd+opt+f maximizes (keyCode 3 = F; cmd 1<<20 + opt 1<<19).
+if [[ "$(defaults read com.apple.dock autohide 2>/dev/null)" != "1" ]]; then
+  defaults write com.apple.dock autohide -bool true && killall Dock
+  note "set: Dock auto-hides"
+fi
+# Rectangle: cmd+opt + f / arrows. Key codes: f=3, left=123, right=124, down=125,
+# up=126. Modifiers: cmd (1<<20) + opt (1<<19).
 # Rectangle rewrites its prefs on quit, so only change them while it's not running.
-if [[ "$(defaults read com.knollsoft.Rectangle maximize 2>/dev/null | tr -d ' \n')" == "{keyCode=3;modifierFlags=1572864;}" ]]; then
-  note "ok"
+RECT_MODS=1572864
+RECT_KEYS=(maximize:3 leftHalf:123 rightHalf:124 bottomHalf:125 topHalf:126)
+rect_ok=1
+for k in "${RECT_KEYS[@]}"; do
+  [[ "$(defaults read com.knollsoft.Rectangle "${k%%:*}" 2>/dev/null | tr -d ' \n')" == "{keyCode=${k#*:};modifierFlags=$RECT_MODS;}" ]] || rect_ok=0
+done
+if ((rect_ok)); then
+  note "ok: Rectangle shortcuts"
 elif pgrep -xq Rectangle; then
-  todo "Rectangle is running, so its maximize shortcut wasn't set. Quit it and re-run, or set Maximize to cmd+opt+f in its settings"
+  todo "Rectangle is running, so its cmd+opt shortcuts weren't set. Quit it and re-run"
 else
-  defaults write com.knollsoft.Rectangle maximize -dict keyCode -int 3 modifierFlags -int 1572864
-  note "set: Rectangle maximize = cmd+opt+f"
+  for k in "${RECT_KEYS[@]}"; do
+    defaults write com.knollsoft.Rectangle "${k%%:*}" -dict keyCode -int "${k#*:}" modifierFlags -int "$RECT_MODS"
+  done
+  note "set: Rectangle cmd+opt + f/arrows"
 fi
 
 # --- Claude Code -------------------------------------------------------------
