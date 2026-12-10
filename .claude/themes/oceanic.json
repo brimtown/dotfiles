@@ -1,0 +1,17 @@
+{
+  "name": "Oceanic",
+  "_comment": "dark-ansi base: text/syntax use the Rex palette. Diff backgrounds use 256-color slots 22/28/52/88, which themes/rex/Oceanic Dark Custom redefines to Claude dark-theme shades.",
+  "base": "dark-ansi",
+  "overrides": {
+    "diffAdded": "ansi256(22)",
+    "diffRemoved": "ansi256(52)",
+    "diffAddedDimmed": "ansi256(22)",
+    "diffRemovedDimmed": "ansi256(52)",
+    "diffAddedWord": "ansi256(28)",
+    "diffRemovedWord": "ansi256(88)",
+    "userMessageBackground": "ansi256(235)",
+    "userMessageBackgroundHover": "ansi256(236)",
+    "bashMessageBackgroundColor": "ansi256(234)",
+    "memoryBackgroundColor": "ansi256(234)"
+  }
+}

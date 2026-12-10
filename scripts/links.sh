@@ -15,6 +15,7 @@ LINKS=(
   "rex/init.lua|$HOME/.config/rex/init.lua"
   ".claude/settings.json|$HOME/.claude/settings.json"
   ".claude/statusline-command.sh|$HOME/.claude/statusline-command.sh"
+  ".claude/themes|$HOME/.claude/themes"
 )
 
 # VS Code: only linked when VS Code is installed (its User dir exists).

@@ -24,3 +24,9 @@ palette = 12=#6699cc
 palette = 13=#c594c5
 palette = 14=#5fb3b3
 palette = 15=#d8dee9
+# 256-color slots used by the Claude Code "Oceanic" theme (.claude/themes/oceanic.json)
+# for diff backgrounds. Same shades as Claude's built-in dark theme.
+palette = 22=#022800
+palette = 28=#044700
+palette = 52=#3d0100
+palette = 88=#5c0200

@@ -25,7 +25,7 @@
   "alwaysThinkingEnabled": true,
   "autoMemoryEnabled": false,
   "skipWorkflowUsageWarning": true,
-  "theme": "dark",
+  "theme": "custom:oceanic",
   "verbose": false,
   "skipAutoPermissionPrompt": true,
   "tui": "fullscreen"
