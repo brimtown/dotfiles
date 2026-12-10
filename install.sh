@@ -180,16 +180,33 @@ else
   done
   note "set: Rectangle cmd+opt + f/arrows"
 fi
-# Rex: compact panes, copy on select. (Theme is imported by hand; see README.)
-if [[ "$(defaults read com.superlogical.rex Workspace.paneDensity 2>/dev/null)" == "compact" &&
-      "$(defaults read com.superlogical.rex Workspace.terminalCopyOnSelect 2>/dev/null)" == "1" ]]; then
+# Rex: Fira Code 14, sidebar on the left, compact panes, copy on select.
+# (Theme is imported by hand; see README.) Keys found via `rex actions` + the plist.
+REX_PREFS=(
+  "Workspace.terminalFontName|string|Fira Code"
+  "Workspace.terminalFontPointSize|float|14"
+  "Workspace.terminalFontStyle|string|Regular"   # unset falls back to Light
+  "Workspace.sidebarPosition|string|left"
+  "Workspace.tabStyle|string|vertical"
+  "Workspace.paneDensity|string|compact"
+  "Workspace.terminalCopyOnSelect|bool|1"
+)
+rex_ok=1
+for p in "${REX_PREFS[@]}"; do
+  IFS='|' read -r key type val <<<"$p"
+  [[ "$(defaults read com.superlogical.rex "$key" 2>/dev/null)" == "$val" ]] || rex_ok=0
+done
+if ((rex_ok)); then
   note "ok: Rex prefs"
 elif pgrep -xq Rex; then
-  todo "Rex is running, so its prefs weren't set. Set Pane Style: Compact and Copy on Selection in its settings (or quit Rex and re-run)"
+  todo "Rex is running, so its prefs weren't set. Quit Rex and re-run"
 else
-  defaults write com.superlogical.rex Workspace.paneDensity -string compact
-  defaults write com.superlogical.rex Workspace.terminalCopyOnSelect -bool true
-  note "set: Rex compact panes + copy on select"
+  for p in "${REX_PREFS[@]}"; do
+    IFS='|' read -r key type val <<<"$p"
+    [[ "$type" == bool && "$val" == 1 ]] && val=true
+    defaults write com.superlogical.rex "$key" "-$type" "$val"
+  done
+  note "set: Rex font, sidebar, compact panes, copy on select"
 fi
 
 # --- Claude Code -------------------------------------------------------------
