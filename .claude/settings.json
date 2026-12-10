@@ -27,5 +27,6 @@
   "skipWorkflowUsageWarning": true,
   "theme": "dark",
   "verbose": false,
-  "skipAutoPermissionPrompt": true
+  "skipAutoPermissionPrompt": true,
+  "tui": "fullscreen"
 }

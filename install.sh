@@ -180,6 +180,17 @@ else
   done
   note "set: Rectangle cmd+opt + f/arrows"
 fi
+# Rex: compact panes, copy on select. (Theme is imported by hand; see README.)
+if [[ "$(defaults read com.superlogical.rex Workspace.paneDensity 2>/dev/null)" == "compact" &&
+      "$(defaults read com.superlogical.rex Workspace.terminalCopyOnSelect 2>/dev/null)" == "1" ]]; then
+  note "ok: Rex prefs"
+elif pgrep -xq Rex; then
+  todo "Rex is running, so its prefs weren't set. Set Pane Style: Compact and Copy on Selection in its settings (or quit Rex and re-run)"
+else
+  defaults write com.superlogical.rex Workspace.paneDensity -string compact
+  defaults write com.superlogical.rex Workspace.terminalCopyOnSelect -bool true
+  note "set: Rex compact panes + copy on select"
+fi
 
 # --- Claude Code -------------------------------------------------------------
 step "Claude Code"
