@@ -2,8 +2,9 @@
 
 # Visual
 * Theme: Base 16 Oceanic Dark (modified)
-  * Rex: install.sh imports `themes/rex/Oceanic Dark Custom` when Rex is open with
-    Remote Control on (Settings > General). Rex keeps its own copy.
+  * Rex: install.sh applies Rex's settings and re-imports `themes/rex/Oceanic Dark Custom`
+    through the running app, so Rex needs to be open with Remote Control on
+    (Settings > General). Rex keeps its own copy of the theme.
 * Font: Fira Code 14 in Rex: letter spacing -5%, line height +10%
 
 # Tools

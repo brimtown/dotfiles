@@ -5,7 +5,8 @@
 # Steps that need a human (sudo / GUI) are reported and skipped, never forced:
 #   - Xcode Command Line Tools, Homebrew itself
 #   - iTerm prefs folder, if iTerm is running (iTerm overwrites prefs on quit)
-#   - Rex and Rectangle prefs, if those apps are running (same reason)
+#   - Rectangle prefs, if it's running (same reason)
+#   - Rex settings and theme, if Rex isn't open (they're applied live through the app)
 set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -206,63 +207,68 @@ else
 fi
 # --- Rex (only where it's installed) -------------------------------------------
 step "Rex"
+# Everything here goes through the running app (`rex do`), which applies it at once and
+# saves it itself; no quitting Rex. Needs Settings > General > Remote Control on.
+# The newest running Rex app client. The server can keep listing app clients that have
+# quit, and then a bare `rex do` fails as ambiguous, so always pass -C.
+rex_client() {
+  local id pid list
+  list="$(rex --autostart=false client list --json 2>/dev/null |
+    jq -r '[.clients[] | select(.info.kind == "app")] | sort_by(.connected_at) | reverse
+           | .[] | "\(.client_id) \(.principal.pid // 0)"' 2>/dev/null)" || return 0
+  while read -r id pid; do
+    if [[ -n "$id" ]] && kill -0 "$pid" 2>/dev/null; then echo "$id"; return 0; fi
+  done <<<"$list"
+}
+REX_CLIENT=""
+if ((HAS_REX)) && pgrep -xq Rex; then REX_CLIENT="$(rex_client)"; fi
 if ((!HAS_REX)); then
   note "skipped: Rex isn't installed"
+elif [[ -z "$REX_CLIENT" ]]; then
+  todo "open Rex (with Settings > General > Remote Control on) and re-run, to apply its settings and theme"
 else
+  rexdo() { rex --autostart=false -C "$REX_CLIENT" do "$@" >/dev/null 2>&1; }
   # Fira Code 14 tightened (-5% letter spacing) with 10% extra line height, sidebar on the
   # left, compact panes, copy on select, no animations, inactive panes dimmed to 85%.
-  # Keys found via `rex actions` + the plist.
-  REX_PREFS=(
-    "Workspace.terminalFontName|string|Fira Code"
-    "Workspace.terminalFontPointSize|float|14"
-    "Workspace.terminalFontStyle|string|Regular"     # unset falls back to Light
-    "Workspace.terminalCharacterSpacing|string|-5.0%"
-    "Workspace.terminalAllowsLigatures|bool|1"
-    "Workspace.terminalCellHeightPercent|int|10"     # percent of extra space between lines
-    "Workspace.sidebarPosition|string|left"
-    "Workspace.tabStyle|string|vertical"
-    "Workspace.paneDensity|string|compact"
-    "Workspace.terminalCopyOnSelect|bool|1"
-    "Workspace.animationStyle|string|off"
-    "Workspace.inactivePaneContentOpacity|float|0.85"  # dim panes you're not in
-    "Workspace.inactivePaneSurfaceOpacity|float|0.85"
-    "Workspace.showsActivePaneBorder|bool|0"
-    "Workspace.tintsPanesWithProgramBackground|bool|1"
-    "Workspace.tabIconTintMode|string|off"
+  # "<name under client.setting.>|<value>"; list them with `rex -C <client> actions`.
+  # Values are what Settings shows: opacity is a percent, not a fraction.
+  REX_SETTINGS=(
+    "terminal.typography.font|Fira Code"
+    "terminal.typography.size|14"
+    "terminal.typography.style|Regular"
+    "terminal.typography.line_height|10"             # percent of extra space between lines
+    "terminal.advanced_fonts.character_spacing|-5.0%"
+    "terminal.advanced_fonts.ligatures|true"
+    "terminal.selection.copy_on_select|true"
+    "interface.toolbar.layout|left"                  # sidebar on the left, vertical tabs
+    "interface.panes.density|compact"
+    "interface.animation.style|off"
+    "interface.inactive_panes.content_opacity|85"    # dim panes you're not in
+    "interface.inactive_panes.surface_opacity|85"
+    "interface.active_panes.active_border|false"
+    "interface.pane_padding.program_background|true"
   )
-  rex_ok=1
-  for p in "${REX_PREFS[@]}"; do
-    IFS='|' read -r key type val <<<"$p"
-    [[ "$(defaults read com.superlogical.rex "$key" 2>/dev/null)" == "$val" ]] || rex_ok=0
+  rejected=()
+  for s in "${REX_SETTINGS[@]}"; do
+    rexdo "client.setting.${s%%|*}" value="${s#*|}" || rejected+=("${s%%|*}")
   done
-  if ((rex_ok)); then
-    note "ok: Rex prefs"
-  elif pgrep -xq Rex; then
-    todo "Rex is running, so its prefs weren't set. Quit Rex and re-run"
+  if ((${#rejected[@]})); then
+    todo "Rex rejected these settings (renamed?): ${rejected[*]}. Check with: rex -C $REX_CLIENT actions"
   else
-    for p in "${REX_PREFS[@]}"; do
-      IFS='|' read -r key type val <<<"$p"
-      if [[ "$type" == bool ]]; then [[ "$val" == 1 ]] && val=true || val=false; fi
-      defaults write com.superlogical.rex "$key" "-$type" "$val"
-    done
-    note "set: Rex font, sidebar, compact panes, copy on select"
+    note "set: Rex settings (${#REX_SETTINGS[@]})"
   fi
   # Rex reads ~/.config/rex/init.lua only at startup or on reload, so a Rex that was already
-  # open when the link was made runs without its bindings until reloaded.
-  if pgrep -xq Rex && rex do client.config.reload >/dev/null 2>&1; then
-    note "reloaded Rex config"
-  fi
-  # Theme: stored as an opaque blob in Rex's prefs, so import the file through the
-  # running app instead. Needs Rex open with Settings > General > Remote Control on.
+  # open when the link was made (or init.lua changed) runs the old bindings until reloaded.
+  if rexdo client.config.reload; then note "reloaded Rex config"; fi
+  # Theme: stored as an opaque blob in Rex's prefs, so import the file through the app.
+  # Re-importing updates the existing theme in place, so edits to the file apply on re-run.
   REX_THEME="Oceanic Dark Custom"
-  if [[ "$(defaults read com.superlogical.rex Workspace.darkThemeID 2>/dev/null)" == custom-* ]]; then
-    note "ok: Rex theme"
-  elif rex do client.theme.import path="$DOTFILES/themes/rex/$REX_THEME" >/dev/null 2>&1 &&
-       rex do client.setting.themes.dark.palette value="$REX_THEME" >/dev/null 2>&1 &&
-       rex do client.setting.interface.appearance.scheme value=dark >/dev/null 2>&1; then
+  if rexdo client.theme.import path="$DOTFILES/themes/rex/$REX_THEME" &&
+     rexdo client.setting.themes.dark.palette value="$REX_THEME" &&
+     rexdo client.setting.interface.appearance.scheme value=dark; then
     note "set: Rex theme $REX_THEME (dark)"
   else
-    todo "import the Rex theme: open Rex, turn on Settings > General > Remote Control, re-run"
+    todo "Rex theme import failed. Try: rex -C $REX_CLIENT do client.theme.import path=\"$DOTFILES/themes/rex/$REX_THEME\""
   fi
 fi
 
