@@ -7,25 +7,24 @@
 * Font: Fira Code
 
 # Tools
+* [Rex](https://www.superlogical.com/rex) (terminal + multiplexer; config in `rex/init.lua`)
 * nvim
-* tmux
+* tig
 * zsh (oh-my-zsh)
-* iTerm2
 * [Rectangle](https://rectangleapp.com/)
 
 # Setup
 
 ```sh
 xcode-select --install                     # if not already installed
-# Install Homebrew: https://brew.sh (needs sudo, so run it yourself)
+# Install Homebrew: https://brew.sh, or the .pkg from github.com/Homebrew/brew/releases
 git clone https://github.com/brimtown/dotfiles ~/dotfiles   # https: no SSH key needed yet
 cd ~/dotfiles && ./install.sh
 ```
 
 `install.sh` can be re-run safely. It installs the `Brewfile`, symlinks configs
 (backing up anything it replaces to `~/.dotfiles-backup/`), installs oh-my-zsh +
-plugins, tmux-resurrect, vim-plug + plugins, node via Volta, registers fonts, and
-points iTerm at `iterm/` for its prefs. It also clones my private notes repo
+plugins, vim-plug + plugins, node via Volta, and registers fonts. It also clones my private notes repo
 (`brimtown/timwiki`) to `~/timwiki` and links `~/vimwiki` to it, once SSH to GitHub
 works. Anything that needs you is listed at the end.
 
