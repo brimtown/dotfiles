@@ -2,8 +2,8 @@
 
 # Visual
 * Theme: Base 16 Oceanic Dark (modified)
-  * Rex: import `themes/rex/Oceanic Dark Custom` once per Mac (Settings > Theme >
-    Import, or `rex -C <client> do client.theme.import path=...`). Rex keeps its own copy.
+  * Rex: install.sh imports `themes/rex/Oceanic Dark Custom` when Rex is open with
+    Remote Control on (Settings > General). Rex keeps its own copy.
 * Font: Fira Code
 
 # Tools

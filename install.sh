@@ -181,7 +181,7 @@ else
   note "set: Rectangle cmd+opt + f/arrows"
 fi
 # Rex: Fira Code 14, sidebar on the left, compact panes, copy on select.
-# (Theme is imported by hand; see README.) Keys found via `rex actions` + the plist.
+# Keys found via `rex actions` + the plist.
 REX_PREFS=(
   "Workspace.terminalFontName|string|Fira Code"
   "Workspace.terminalFontPointSize|float|14"
@@ -207,6 +207,18 @@ else
     defaults write com.superlogical.rex "$key" "-$type" "$val"
   done
   note "set: Rex font, sidebar, compact panes, copy on select"
+fi
+# Rex theme: stored as an opaque blob in Rex's prefs, so import the file through the
+# running app instead. Needs Rex open with Settings > General > Remote Control on.
+REX_THEME="Oceanic Dark Custom"
+if [[ "$(defaults read com.superlogical.rex Workspace.darkThemeID 2>/dev/null)" == custom-* ]]; then
+  note "ok: Rex theme"
+elif rex do client.theme.import path="$DOTFILES/themes/rex/$REX_THEME" >/dev/null 2>&1 &&
+     rex do client.setting.themes.dark.palette value="$REX_THEME" >/dev/null 2>&1 &&
+     rex do client.setting.interface.appearance.scheme value=dark >/dev/null 2>&1; then
+  note "set: Rex theme $REX_THEME (dark)"
+else
+  todo "import the Rex theme: open Rex, turn on Settings > General > Remote Control, re-run"
 fi
 
 # --- Claude Code -------------------------------------------------------------
