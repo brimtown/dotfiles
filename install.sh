@@ -212,6 +212,11 @@ else
   done
   note "set: Rex font, sidebar, compact panes, copy on select"
 fi
+# Rex reads ~/.config/rex/init.lua only at startup or on reload, so a Rex that was already
+# open when the link was made runs without its bindings until reloaded.
+if pgrep -xq Rex && rex do client.config.reload >/dev/null 2>&1; then
+  note "reloaded Rex config"
+fi
 # Rex theme: stored as an opaque blob in Rex's prefs, so import the file through the
 # running app instead. Needs Rex open with Settings > General > Remote Control on.
 REX_THEME="Oceanic Dark Custom"

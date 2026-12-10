@@ -7,6 +7,11 @@ rex.bind("ctrl+a>-", "pane.split", { direction = "down" })
 rex.bind("ctrl+a>r", "client.config.reload")
 rex.bind("ctrl+a>]", "client.tab.next")
 rex.bind("ctrl+a>[", "client.tab.previous")
+-- tmux defaults that were never in .tmux.conf
+rex.bind("ctrl+a>z", "pane.zoom")              -- zoom / unzoom pane
+rex.bind("ctrl+a>c", "client.tab.new")         -- new tab (plain shell)
+rex.bind("ctrl+a>x", "pane.close")
+rex.bind("ctrl+a>;", "pane.focus_previous")    -- last pane
 
 -- iTerm2 profile "Shell": ctrl+digit keys that send a single control byte
 rex.bind("ctrl+2", "pane.send_key", { key = "ctrl+shift+2" })
@@ -82,7 +87,10 @@ end
 
 -- cmd+t opens a new tab running `c` (claude) in the focused pane's directory,
 -- or the session's home folder when there's no better directory.
--- When claude exits, the tab drops to a normal shell instead of closing.
+-- Claude gets the left 60% (~95 columns on a laptop; prose wraps to pane width)
+-- and a shell in the same directory sits on the right, like the old tmux layout.
+-- When claude exits, its pane drops to a normal shell instead of closing.
+local CLAUDE_TAB_RATIO = 0.6
 rex.action{
   name = "claude_tab",
   title = "New Claude Tab",
@@ -90,9 +98,17 @@ rex.action{
     local cwd = focused_cwd(ctx.block_id) or session_home(ctx.session_id)
     return rex.call("session.new_window", {
       session_id = ctx.session_id,
-      layout = { block = {
-        flavor = "com.superlogical.terminal.shell",
-        options = { shell = "none", cwd = cwd, command = { "/bin/zsh", "-ilc", "c; exec zsh -l" } },
+      layout = { split = {
+        direction = "horizontal",
+        ratio = CLAUDE_TAB_RATIO,
+        before = { block = {  -- listed first, so it gets focus
+          flavor = "com.superlogical.terminal.shell",
+          options = { shell = "none", cwd = cwd, command = { "/bin/zsh", "-ilc", "c; exec zsh -l" } },
+        } },
+        after = { block = {
+          flavor = "com.superlogical.terminal.shell",
+          options = { cwd = cwd },
+        } },
       } },
     })
   end,

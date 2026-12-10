@@ -54,6 +54,8 @@ and iTerm parts). Changes on master never need porting to it by hand.
 - **sudo from Claude / `!` commands** has no TTY, so password prompts fail. Enable
   Touch ID for sudo (`/etc/pam.d/sudo_local`, from Apple's `.template`). Writing that
   file from Rex fails with "Operation not permitted" (TCC): do it once in Terminal.app.
+- **Rex bindings silently missing** means init.lua isn't loaded: Rex reads it only at
+  startup or on `rex do client.config.reload`. Check with `rex actions | grep claude_tab`.
 - **Cask adopt/upgrade from Rex** fails with `chgrp ... Operation not permitted` until
   Rex has System Settings > Privacy & Security > App Management (then restart Rex).
 - **Volta shims:** `command -v node` can succeed with no default node installed.
