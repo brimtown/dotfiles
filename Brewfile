@@ -17,7 +17,6 @@ brew "trash", link: true  # conflicts with macOS /usr/bin/trash
 brew "wget"
 
 # Languages / version managers
-brew "go"      # vim-go
 brew "uv"      # python + python versions
 brew "volta"   # node for coc.nvim + copilot.vim
 
