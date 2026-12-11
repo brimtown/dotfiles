@@ -1,4 +1,4 @@
-# Packages for every machine. Machine-specific extras are installed by hand, not tracked here.
+# Packages for every machine. A machine's own apps go in ~/.Brewfile.local (untracked).
 # Install with ./install.sh (or `brew bundle --file=Brewfile`).
 
 # Shell & core tools

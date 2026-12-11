@@ -47,15 +47,17 @@ fi
 note "ok"
 
 # --- Homebrew packages -------------------------------------------------------
-step "Homebrew packages (Brewfile)"
-missing="$(brewfile_missing)"
-if [[ -z "$missing" ]]; then
-  note "ok: all installed${HOMEBREW_BUNDLE_CASK_SKIP:+ (skipping casks: $HOMEBREW_BUNDLE_CASK_SKIP)}"
-elif ! brew bundle install --file="$DOTFILES/Brewfile"; then
-  # Usually a cask for an app that's already in /Applications ("already an App").
-  # Report it and keep going; nothing else here depends on it.
-  todo "brew bundle failed (see above). For apps installed by hand or by company MDM, add their casks to HOMEBREW_BUNDLE_CASK_SKIP in ~/.zshrc.local, open a new terminal and re-run"
-fi
+for brewfile in "${BREWFILES[@]}"; do
+  step "Homebrew packages ($(brewfile_name "$brewfile"))"
+  missing="$(brewfile_missing "$brewfile")"
+  if [[ -z "$missing" ]]; then
+    note "ok: all installed${HOMEBREW_BUNDLE_CASK_SKIP:+ (skipping casks: $HOMEBREW_BUNDLE_CASK_SKIP)}"
+  elif ! brew bundle install --file="$brewfile"; then
+    # Usually a cask for an app that's already in /Applications ("already an App").
+    # Report it and keep going; nothing else here depends on it.
+    todo "brew bundle failed for $(brewfile_name "$brewfile") (see above). For apps installed by hand or by company MDM, add their casks to HOMEBREW_BUNDLE_CASK_SKIP in ~/.zshrc.local, open a new terminal and re-run"
+  fi
+done
 
 # --- Symlinks ----------------------------------------------------------------
 step "Symlinks"

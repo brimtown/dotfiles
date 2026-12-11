@@ -31,10 +31,13 @@ for cmd in "${REQUIRED_COMMANDS[@]}"; do
 done
 
 section "Homebrew"
-missing="$(brewfile_missing)"
-if [[ -z "$missing" ]]; then ok "Brewfile satisfied${HOMEBREW_BUNDLE_CASK_SKIP:+ (skipping casks: $HOMEBREW_BUNDLE_CASK_SKIP)}"
-else bad "Brewfile not satisfied: ${missing//$'\n'/, } (run install.sh)"
-fi
+for brewfile in "${BREWFILES[@]}"; do
+  name="$(brewfile_name "$brewfile")"
+  missing="$(brewfile_missing "$brewfile")"
+  if [[ -z "$missing" ]]; then ok "$name satisfied${HOMEBREW_BUNDLE_CASK_SKIP:+ (skipping casks: $HOMEBREW_BUNDLE_CASK_SKIP)}"
+  else bad "$name not satisfied: ${missing//$'\n'/, } (run install.sh)"
+  fi
+done
 
 section "Plugins"
 plugin_dirs=(

@@ -29,7 +29,8 @@ tracks master.)
 ## Layout
 
 - `Brewfile`: packages for every machine. Keep it to things the configs here use
-  or every machine wants.
+  or every machine wants. Apps only one machine wants go in that machine's untracked
+  `~/.Brewfile.local`, which install.sh and doctor.sh also use.
 - `scripts/links.sh`: shared by `install.sh` and `doctor.sh`. Finds Homebrew
   (`/opt/homebrew` on Apple Silicon, `/usr/local` on Intel), sets `HAS_*` flags for
   optional apps, and lists the symlinks, required commands and fonts. Add new links
