@@ -16,7 +16,6 @@ export HOMEBREW_NO_AUTO_UPDATE=1
 # oh-my-zsh
 export ZSH=$HOME/.oh-my-zsh
 ZSH_THEME="sorin"
-DISABLE_AUTO_TITLE="true"
 DISABLE_AUTO_UPDATE="true"      # run `omz update` manually
 DISABLE_UNTRACKED_FILES_DIRTY="true"
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=10
@@ -25,6 +24,12 @@ ZSH_AUTOSUGGEST_MANUAL_REBIND="true"
 plugins=(git gitfast zsh-autosuggestions history-substring-search zsh-syntax-highlighting wd)
 
 source $ZSH/oh-my-zsh.sh
+
+# Tab titles: the current directory at a prompt, the command while one runs.
+# Set after oh-my-zsh, which resets these when it loads. (tmux ignores them:
+# allow-rename is off in .tmux.conf.)
+ZSH_THEME_TERM_TAB_TITLE_IDLE="%~"
+ZSH_THEME_TERM_TITLE_IDLE="%~"
 
 # The gitfast plugin overrides git_prompt_info with __git_ps1, which reads
 # .git/HEAD directly (git-prompt.sh). Repos on git's reftable ref backend keep
