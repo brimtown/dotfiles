@@ -23,10 +23,11 @@
     "typescript-lsp@claude-plugins-official": true
   },
   "alwaysThinkingEnabled": true,
+  "tui": "fullscreen",
   "autoMemoryEnabled": false,
   "skipWorkflowUsageWarning": true,
   "theme": "custom:oceanic",
   "verbose": false,
   "skipAutoPermissionPrompt": true,
-  "tui": "fullscreen"
+  "agentPushNotifEnabled": true
 }
