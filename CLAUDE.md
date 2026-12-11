@@ -71,11 +71,12 @@ tracks master.)
   file from Rex fails with "Operation not permitted" (TCC): do it once in Terminal.app.
 - **Rex bindings silently missing** means init.lua isn't loaded: Rex reads it only at
   startup or on `client.config.reload` (install.sh reloads it). Check with
-  `rex -C <client> actions | grep claude_tab`.
+  `rex actions | grep claude_tab` (init.lua actions are server actions, not client ones).
 - **`rex do` fails with "client target default is ambiguous"** when the Rex server lists
   more than one app client: two copies of Rex open, or copies that quit but are still
-  listed. Pass `-C <client_id>` from `rex client list --json` (the newest one whose pid
-  is running); install.sh does this. A `rex do` that only prints a client list hit this.
+  listed, or the Rex app on another device (an iPhone over Tailscale, which has no
+  pid). Pass `-C <client_id>` from `rex client list --json` (the newest one with a pid
+  that is running); install.sh does this. A `rex do` that only prints a client list hit this.
 - **Set Rex settings live, not with `defaults write`.** `rex -C <client> do
   client.setting.<name> value=...` applies at once and Rex saves it; a running Rex
   ignores (and may overwrite) `defaults write`. Values match the Settings UI: opacity is

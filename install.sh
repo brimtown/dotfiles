@@ -216,10 +216,12 @@ step "Rex"
 rex_client() {
   local id pid list
   list="$(rex --autostart=false client list --json 2>/dev/null |
-    jq -r '[.clients[] | select(.info.kind == "app")] | sort_by(.connected_at) | reverse
-           | .[] | "\(.client_id) \(.principal.pid // 0)"' 2>/dev/null)" || return 0
+    jq -r '[.clients[] | select(.info.kind == "app" and (.principal.pid // 0) > 0)]
+           | sort_by(.connected_at) | reverse | .[] | "\(.client_id) \(.principal.pid)"' 2>/dev/null)" || return 0
+  # Apps on other devices (an iPhone over Tailscale) have no pid here; skip them,
+  # since `kill -0 0` would succeed for any process group.
   while read -r id pid; do
-    if [[ -n "$id" ]] && kill -0 "$pid" 2>/dev/null; then echo "$id"; return 0; fi
+    if [[ -n "$id" ]] && ((pid > 0)) && kill -0 "$pid" 2>/dev/null; then echo "$id"; return 0; fi
   done <<<"$list"
 }
 REX_CLIENT=""
